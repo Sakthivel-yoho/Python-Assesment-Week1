@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Week 1 – Python & Data Engineering Assessment
 
 ## Overview
@@ -62,3 +63,7 @@ jupyter notebook notebooks/employee_analysis.ipynb
 - Sales has the lowest average salary of ₹47,000.
 - Marketing has no employees.
 - Two missing salaries and one duplicate record were handled successfully.
+=======
+# Python Week 1 Assessment
+>>>>>>> main
+
