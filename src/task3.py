@@ -158,3 +158,190 @@ print(cleaned_df.dtypes)
 cleaned_df.to_csv(DATA_DIR / "employees_cleaned.csv", index=False)
 
 print("\nCleaned dataset saved successfully.")
+
+
+print("\n----- GroupBy and Aggregation -----")
+
+# Group employees by department
+department_summary = cleaned_df.groupby("department").agg(
+    headcount=("id", "count"),
+    average_salary=("salary", "mean"),
+    maximum_salary=("salary", "max")
+).reset_index()
+
+# Round average salary to 2 decimal places
+department_summary["average_salary"] = (
+    department_summary["average_salary"].round(2)
+)
+
+print("\nDepartment-wise Summary:")
+print(department_summary)
+
+# Save department summary
+department_summary.to_csv(
+    DATA_DIR / "department_summary.csv",
+    index=False
+)
+
+print("\nDepartment summary saved successfully.")
+
+
+
+print("\n----- DataFrame Merging -----")
+
+# Inner Join
+inner_join = pd.merge(
+    cleaned_df,
+    departments_df,
+    on="department",
+    how="inner"
+)
+
+print("\nInner Join:")
+print(inner_join)
+print("Inner Join Shape:", inner_join.shape)
+
+# Left Join
+left_join = pd.merge(
+    cleaned_df,
+    departments_df,
+    on="department",
+    how="left"
+)
+
+print("\nLeft Join:")
+print(left_join)
+print("Left Join Shape:", left_join.shape)
+
+# Outer Join
+outer_join = pd.merge(
+    cleaned_df,
+    departments_df,
+    on="department",
+    how="outer",
+    indicator=True
+)
+
+print("\nOuter Join:")
+print(outer_join)
+print("Outer Join Shape:", outer_join.shape)
+
+# Identify departments with no employees
+no_employees = outer_join[
+    outer_join["_merge"] == "right_only"
+][["department", "head", "budget"]]
+
+print("\nDepartments with No Employees:")
+print(no_employees.to_string(index=False))
+
+# Save merged datasets
+inner_join.to_csv(DATA_DIR / "inner_join.csv", index=False)
+left_join.to_csv(DATA_DIR / "left_join.csv", index=False)
+outer_join.to_csv(DATA_DIR / "outer_join.csv", index=False)
+
+print("\nMerged datasets saved successfully.")
+
+
+import matplotlib.pyplot as plt
+
+print("\n----- Matplotlib Data Visualization -----")
+
+# Define reports folder
+REPORTS_DIR = DATA_DIR.parent / "reports"
+REPORTS_DIR.mkdir(exist_ok=True)
+
+
+plt.figure(figsize=(8, 5))
+
+plt.bar(
+    department_summary["department"],
+    department_summary["average_salary"],
+    color="steelblue",
+    label="Average Salary"
+)
+
+plt.title("Average Salary by Department")
+plt.xlabel("Department")
+plt.ylabel("Average Salary (INR)")
+plt.legend()
+plt.tight_layout()
+
+plt.savefig(REPORTS_DIR / "bar_chart.png", dpi=300)
+plt.close()
+
+print("Bar chart saved successfully.")
+
+
+plt.figure(figsize=(8, 5))
+
+plt.hist(
+    cleaned_df["salary"],
+    bins=5,
+    color="seagreen",
+    edgecolor="black",
+    label="Employee Salaries"
+)
+
+plt.title("Employee Salary Distribution")
+plt.xlabel("Salary (INR)")
+plt.ylabel("Number of Employees")
+plt.legend()
+plt.tight_layout()
+
+plt.savefig(REPORTS_DIR / "histogram.png", dpi=300)
+plt.close()
+
+print("Histogram saved successfully.")
+
+
+
+plt.figure(figsize=(8, 5))
+
+plt.scatter(
+    cleaned_df["id"],
+    cleaned_df["salary"],
+    color="purple",
+    s=80,
+    label="Employees"
+)
+
+plt.title("Employee ID vs Salary")
+plt.xlabel("Employee ID")
+plt.ylabel("Salary (INR)")
+plt.xticks(cleaned_df["id"])
+plt.legend()
+plt.tight_layout()
+
+plt.savefig(REPORTS_DIR / "scatter_plot.png", dpi=300)
+plt.close()
+
+print("Scatter plot saved successfully.")
+
+
+
+
+plt.figure(figsize=(8, 5))
+
+students = ["Student 1", "Student 2", "Student 3", "Student 4"]
+
+plt.plot(
+    students,
+    student_averages,
+    marker="o",
+    color="darkorange",
+    linewidth=2,
+    label="Average Marks"
+)
+
+plt.title("Student Average Marks")
+plt.xlabel("Students")
+plt.ylabel("Average Marks")
+plt.ylim(0, 100)
+plt.grid(True, alpha=0.3)
+plt.legend()
+plt.tight_layout()
+
+plt.savefig(REPORTS_DIR / "line_chart.png", dpi=300)
+plt.close()
+
+print("Line chart saved successfully.")
